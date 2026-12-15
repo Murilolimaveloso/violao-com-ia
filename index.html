@@ -226,7 +226,7 @@ details.card summary::-webkit-details-marker{display:none}
     <input type="text" id="pergunta" placeholder="Pergunte sobre o violão">
     <button class="btn" id="enviar" style="flex:0 0 auto;width:auto;padding:0 18px;margin:8px 0">Enviar</button>
   </div>
-  <p class="hint">Versão de demonstração com respostas simples. Quando a IA estiver conectada, as respostas ficam mais completas e personalizadas.</p>
+  <p class="hint">Professor com IA para dúvidas de violão. Se sentir dor forte, pare de tocar e procure um profissional de saúde.</p>
 </main></section>
 
 <!-- PERFIL -->
@@ -745,6 +745,16 @@ $('#listaMus').addEventListener('click',e=>{
 
 /* ---------- PROFESSOR DE IA (demonstração) ---------- */
 // Ponto de conexão: troque responder() por uma chamada ao seu backend com um modelo de IA.
+// Endereço da função da IA (Vercel). Projeto na Vercel deve se chamar violao-com-ia.
+const PROFESSOR_API='https://violao-com-ia.vercel.app/api/professor';
+async function perguntarProfessor(t){
+  try{
+    const r=await fetch(PROFESSOR_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pergunta:t})});
+    const j=await r.json();
+    if(r.ok&&j.resposta) return j.resposta;
+  }catch(e){}
+  return responder(t)+' (modo offline)';
+}
 function responder(t){
   t=t.toLowerCase();
   if(/sol/.test(t)&&/acorde/.test(t))
@@ -768,12 +778,14 @@ function addMsg(usuario,t){
   const d=document.createElement('div');
   d.className='msg '+(usuario?'u':'p'); d.textContent=t;
   chatEl.appendChild(d); d.scrollIntoView({block:'end'});
+  return d;
 }
 addMsg(false,'Oi! Sou seu professor de violão. Pergunte sobre acordes, postura ou sons estranhos.');
-$('#enviar').onclick=()=>{
+$('#enviar').onclick=async()=>{
   const t=$('#pergunta').value.trim(); if(!t) return;
   addMsg(true,t); $('#pergunta').value='';
-  setTimeout(()=>addMsg(false,responder(t)),300);
+  const espera=addMsg(false,'Pensando…');
+  espera.textContent=await perguntarProfessor(t);
 };
 $('#pergunta').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#enviar').click(); });
 $('#sugestoes').addEventListener('click',e=>{
