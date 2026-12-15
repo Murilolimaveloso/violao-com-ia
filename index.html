@@ -58,6 +58,34 @@ input[type=text],input[type=search],select,.field{width:100%;min-height:48px;fon
 #diag svg{max-width:220px;margin:0 auto}
 .chords{display:flex;gap:6px}
 .chords svg{flex:1;min-width:0;height:auto;display:block}
+/* ---- visual moderno ---- */
+.card{box-shadow:0 2px 12px rgba(42,36,32,.07);border-radius:20px}
+.btn{box-shadow:0 6px 16px rgba(196,82,31,.22)}
+.btn.sec{box-shadow:none}
+header{letter-spacing:-.01em;padding-top:22px}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(135deg,#c4521f,#e9893f);color:#fff;border-radius:24px;padding:18px;margin-bottom:14px;box-shadow:0 10px 26px rgba(196,82,31,.28)}
+.hero h2{color:#fff;font-size:1.2em;margin:4px 0 6px}
+.hero .hint,.hero .hi{color:rgba(255,255,255,.92)}
+.hero .btn{background:#fff;color:var(--acc);box-shadow:none}
+.ring{position:relative;width:84px;height:84px;flex:0 0 84px}
+.ring svg{width:100%;height:100%}
+.ring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:1.05em}
+.step{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.step .dot{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--line);font-weight:800;flex:0 0 40px}
+.step.done .dot{background:var(--ok);color:#fff}
+.step.cur .dot{background:var(--acc);color:#fff}
+.step.lock{opacity:.5}
+.step small{display:block;color:var(--muted)}
+.gloss div{padding:9px 0;border-bottom:1px solid var(--line)}
+.gloss div:last-child{border-bottom:0}
+.gloss b{color:var(--acc)}
+details.card summary{cursor:pointer;list-style:none}
+details.card summary::-webkit-details-marker{display:none}
+.tente{background:var(--bg);border-radius:14px;padding:10px 12px;margin:8px 0}
+.sug{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.passos{padding-left:20px;margin:0;line-height:1.55}
+.passos li{margin:8px 0}
 </style>
 </head>
 <body>
@@ -103,17 +131,23 @@ input[type=text],input[type=search],select,.field{width:100%;min-height:48px;fon
 
 <!-- INÍCIO -->
 <section id="inicio" class="tela hidden"><header>Olá! 🎸</header><main>
-  <div class="card">
-    <div class="muted">Seu plano de hoje</div>
-    <h2 id="planoHoje"></h2>
-    <p class="hint" id="metaDia"></p>
-    <button class="btn" data-go="aulas">Continuar aula</button>
+  <div class="hero">
+    <div>
+      <div class="hi">Seu plano de hoje</div>
+      <h2 id="planoHoje"></h2>
+      <p class="hint" id="metaDia"></p>
+      <button class="btn" data-go="aulas" style="width:auto;min-height:44px;padding:0 18px;margin:6px 0 0">Começar agora</button>
+    </div>
+    <div class="ring" aria-label="Progresso geral">
+      <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="3.5"/><circle id="ringArc" cx="18" cy="18" r="15.9" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg>
+      <span id="ringPct">0%</span>
+    </div>
   </div>
+  <div class="card"><h2>Sua trilha</h2><div id="trilha"></div></div>
   <div class="card">
-    <h2>Seu progresso</h2>
-    <div>Aulas concluídas</div>
-    <div class="bar"><div id="bAulas"></div></div>
-    <p class="hint" id="resInicio"></p>
+    <h2>Primeira vez com violão?</h2>
+    <p>Você <b>não precisa</b> saber ler música. Tudo aqui é com desenhos e palavras simples. Comece pela primeira aula e pare quando os dedos cansarem.</p>
+    <button class="btn sec" data-go="aulas">Ver as aulas</button>
   </div>
 </main></section>
 
@@ -131,6 +165,11 @@ input[type=text],input[type=search],select,.field{width:100%;min-height:48px;fon
     <p id="feedback" style="font-weight:700;text-align:center;min-height:26px;margin:0"></p>
     <p id="status" class="hint">Toque uma corda solta para ouvir o tom de referência, ou ative o microfone para afinar pelo som do violão.</p>
   </div>
+  <div class="card"><h2>Como afinar em 3 passos</h2><ol class="passos">
+    <li>Toque uma corda solta e olhe a agulha.</li>
+    <li>Se o aviso disser <b>grave</b>, gire a cravelha (a peça de metal na cabeça do violão) devagar para cima.</li>
+    <li>Se disser <b>aguda</b>, gire para baixo. Quando aparecer <b>Afinada ✅</b>, passe para a próxima corda.</li>
+  </ol></div>
   <button class="btn" id="btnMic">🎤 Ativar microfone para afinar</button>
   <p class="hint">Afinação padrão: E A D G B E (da mais grave para a mais aguda).</p>
 </main></section>
@@ -182,6 +221,7 @@ input[type=text],input[type=search],select,.field{width:100%;min-height:48px;fon
 <!-- PROFESSOR -->
 <section id="professor" class="tela hidden"><header>Professor de IA</header><main>
   <div class="card"><div id="chat"></div></div>
+  <div class="sug" id="sugestoes"><button class="chip" data-q="Por onde eu começo?">Por onde eu começo?</button><button class="chip" data-q="O que é um acorde?">O que é um acorde?</button><button class="chip" data-q="O que é BPM?">O que é BPM?</button></div>
   <div class="row">
     <input type="text" id="pergunta" placeholder="Pergunte sobre o violão">
     <button class="btn" id="enviar" style="flex:0 0 auto;width:auto;padding:0 18px;margin:8px 0">Enviar</button>
@@ -297,17 +337,51 @@ function show(id){
 }
 
 /* ---------- INÍCIO ---------- */
+const ETAPAS=[
+  {t:'Conhecer o violão',ids:[0,1,2]},
+  {t:'Primeiros acordes',ids:[3]},
+  {t:'Ritmo e batida',ids:[4]},
+  {t:'Técnica',ids:[5,6]}
+];
+const TENTE=[
+  'Sente-se e segure o violão por 1 minuto, sem tocar. Sinta o peso dele.',
+  'Aponte a corda mais grossa e diga o nome dela em voz alta.',
+  'Toque cada corda solta uma vez, de cima para baixo. Não precisa ficar bonito.',
+  'Passe devagar de C para G e volte. Conte até 4 em cada troca.',
+  'Toque a batida no ritmo de 60 BPM por 1 minuto, sem parar.',
+  'Tente a pestana só no traste 2, apenas para sentir a pressão.',
+  'Toque as cordas soltas na ordem 6, 5, 4, 3, 2, 1 e volte.'
+];
+const GLOSSARIO=[
+  ['Acorde','Notas tocadas juntas, formadas por dedos apertando cordas. Tem nome, como C (dó) ou G (sol).'],
+  ['Traste','Os degraus de metal no braço. Apertar logo atrás de um traste dá um som limpo.'],
+  ['Corda solta','Corda tocada sem apertar nenhum traste.'],
+  ['Pestana','Um dedo que aperta várias cordas de uma vez.'],
+  ['Compasso','Um grupo de batidas, geralmente 4. O metrônomo marca cada uma.'],
+  ['BPM','Batidas por minuto. Quanto menor o número, mais devagar.'],
+  ['Batida','O padrão da mão direita tocando para baixo e para cima.']
+];
 function nextLesson(){
   const lim=NIV[perfil?.nivel]??0;
   return LESSONS.map((l,i)=>({...l,i})).find(l=>NIV[l.lv]<=lim && !prog.aulas.includes(l.i))||null;
 }
 function renderInicio(){
   const n=nextLesson();
-  $('#planoHoje').textContent=n?`${n.t} (${n.lv})`:'Revisar o que já aprendeu';
-  $('#metaDia').textContent=perfil?`Meta de hoje: ${perfil.tempo} min de prática`:'Monte seu plano para ver a meta diária.';
-  const feitas=prog.aulas.length;
-  $('#bAulas').style.width=(feitas/LESSONS.length*100)+'%';
-  $('#resInicio').textContent=`${feitas} de ${LESSONS.length} aulas · ${Math.round(prog.minutos)} min praticados · ${prog.acordes.length} acordes aprendidos`;
+  const feitas=prog.aulas.length, pct=Math.round(feitas/LESSONS.length*100);
+  $('#planoHoje').textContent=n?n.t:'Você concluiu as aulas do seu nível! 🎉';
+  $('#metaDia').textContent=perfil?`Meta de hoje: ${perfil.tempo} min · ${n?n.lv:'revisão'}`:'Monte seu plano para ver a meta diária.';
+  $('#ringPct').textContent=pct+'%';
+  $('#ringArc').setAttribute('stroke-dasharray',`${pct} 100`);
+  let anterior=true;
+  $('#trilha').innerHTML=ETAPAS.map((e,i)=>{
+    const feito=e.ids.every(x=>prog.aulas.includes(x));
+    const atual=!feito && anterior;
+    const estado=feito?'done':atual?'cur':'lock';
+    anterior=feito;
+    const cont=e.ids.filter(x=>prog.aulas.includes(x)).length;
+    const dot=feito?'✓':atual?(i+1):'🔒';
+    return `<div class="step ${estado}"><span class="dot">${dot}</span><div><b>Etapa ${i+1} · ${e.t}</b><small>${cont} de ${e.ids.length} aulas</small></div></div>`;
+  }).join('');
 }
 
 /* ---------- ILUSTRAÇÕES DAS AULAS ---------- */
@@ -397,12 +471,14 @@ const FIG={postura:svgPostura,cordas:svgCordas,acordes:()=>`<div class="chords">
 
 /* ---------- AULAS ---------- */
 function renderAulas(){
-  $('#listaAulas').innerHTML=LESSONS.map((l,i)=>{
+  const gloss=`<details class="card" open><summary><h2>Palavras do violão</h2></summary><div class="gloss">${GLOSSARIO.map(([t,d])=>`<div><b>${t}</b><br>${d}</div>`).join('')}</div></details>`;
+  $('#listaAulas').innerHTML=gloss+LESSONS.map((l,i)=>{
     const ok=prog.aulas.includes(i);
     return `<div class="card">
       <span class="tag">${l.lv}</span>${ok?'<span class="tag status-ok">✅ concluída</span>':''}
       ${l.img?`<div class="fig">${FIG[l.img]()}</div>`:''}
-      <h2>${l.t}</h2><p>${l.txt}</p>
+      <h2>${i+1}. ${l.t}</h2><p>${l.txt}</p>
+      <p class="tente"><b>Tente agora:</b> ${TENTE[i]}</p>
       <button class="btn ${ok?'sec':''}" data-aula="${i}">${ok?'Desmarcar':'Marcar como concluída'}</button>
     </div>`;
   }).join('');
@@ -679,7 +755,13 @@ function responder(t){
     return 'Use a aba Afinador: toque uma corda solta e siga a indicação. Se o microfone não funcionar, use os botões de corda para ouvir o tom de referência.';
   if(/dor|machuc/.test(t))
     return 'Dor leve nas pontas dos dedos é comum nas primeiras semanas. Se a dor for forte ou persistir, pare de tocar e procure um profissional de saúde.';
-  return 'Ainda não consigo responder essa pergunta nesta versão de demonstração. Tente perguntar sobre um acorde, um som estranho ou afinação.';
+  if(/por onde|come[çc]o|iniciante|primeir/.test(t))
+    return 'Comece pela aba Aulas, na primeira lição. Faça a postura, reconheça as cordas e só depois tente acordes. Dez a vinte minutos por dia valem mais do que uma hora de vez em quando.';
+  if(/o que [ée] (um )?acorde/.test(t))
+    return 'Acorde é um grupo de notas tocadas ao mesmo tempo. Você forma um acorde apertando certas cordas em certas casas. O desenho na aba Prática mostra onde colocar cada dedo.';
+  if(/bpm|compasso|metr|ritmo/.test(t))
+    return 'BPM é o número de batidas por minuto. Comece com 60 BPM e só aumente quando conseguir tocar sem errar.';
+  return 'Ainda não consigo responder essa pergunta nesta versão de demonstração. Tente perguntar sobre um acorde, um som estranho, afinação ou por onde começar.';
 }
 const chatEl=$('#chat');
 function addMsg(usuario,t){
@@ -694,6 +776,10 @@ $('#enviar').onclick=()=>{
   setTimeout(()=>addMsg(false,responder(t)),300);
 };
 $('#pergunta').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#enviar').click(); });
+$('#sugestoes').addEventListener('click',e=>{
+  const b=e.target.closest('[data-q]'); if(!b) return;
+  $('#pergunta').value=b.dataset.q; $('#enviar').click();
+});
 
 /* ---------- PERFIL ---------- */
 function barra(label,val,max){
