@@ -55,6 +55,7 @@ input[type=text],input[type=search],select,.field{width:100%;min-height:48px;fon
 .status-ok{color:var(--ok);font-weight:700}
 .fig{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px;margin:8px 0}
 .fig svg{display:block;width:100%;height:auto}
+#diag svg{max-width:220px;margin:0 auto}
 .chords{display:flex;gap:6px}
 .chords svg{flex:1;min-width:0;height:auto;display:block}
 </style>
@@ -143,6 +144,7 @@ input[type=text],input[type=search],select,.field{width:100%;min-height:48px;fon
     <p class="hint" style="margin:0 0 10px">Bolinhas = dedos (1 indicador, 2 médio, 3 anelar, 4 mindinho) · × = não toque · círculo vazio = corda solta</p>
     <label>Velocidade: <span id="bpmLbl">60</span> BPM</label>
     <input type="range" id="bpm" min="40" max="120" value="60" style="width:100%">
+    <div class="toggle"><span>Falar o nome do acorde</span><input type="checkbox" id="voz" checked aria-label="Falar o acorde"></div>
     <button class="btn" id="btnMetro">▶ Começar</button>
     <div class="row">
       <button class="btn sec" id="btnOk">Consegui ✅</button>
@@ -590,9 +592,14 @@ function mostrarAcorde(k){
   curK=k; $('#acorde').textContent=k;
   $('#diag').innerHTML=svgAcorde(k);
 }
+function falar(t){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance('Acorde '+t); u.lang='pt-BR'; u.rate=1; speechSynthesis.speak(u);
+}
 function tick(){
   const m=musAtual||MUSICAS[0];
-  if(bt%4===0){clique(true); mostrarAcorde(m.prog[(bt/4)%m.prog.length])}
+  if(bt%4===0){clique(true); const k=m.prog[(bt/4)%m.prog.length]; mostrarAcorde(k); if($('#voz').checked) falar(k)}
   else clique(false);
   bt++;
 }
