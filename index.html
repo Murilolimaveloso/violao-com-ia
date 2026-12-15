@@ -53,6 +53,8 @@ input[type=text],input[type=search],select,.field{width:100%;min-height:48px;fon
 .dlg>div{background:var(--card);border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:560px}
 #chat{min-height:260px;max-height:55vh;overflow-y:auto}
 .status-ok{color:var(--ok);font-weight:700}
+.fig{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px;margin:8px 0}
+.fig svg{display:block;width:100%;height:auto}
 </style>
 </head>
 <body>
@@ -229,8 +231,8 @@ let prog=store.g('prog',DEMO);
 /* ---------- DADOS (demonstração) ---------- */
 const NIV={'Iniciante':0,'Intermediário':1,'Avançado':2};
 const LESSONS=[
-  {lv:'Iniciante',t:'Postura e como segurar o violão',txt:'Sente-se com o violão apoiado na coxa direita, braço relaxado e punho sem dobrar demais.'},
-  {lv:'Iniciante',t:'Nomes das cordas',txt:'Da mais grave para a mais aguda: E, A, D, G, B, E.'},
+  {lv:'Iniciante',t:'Postura e como segurar o violão',img:'postura',txt:'<b>1.</b> Costas retas, pés firmes no chão.<br><b>2.</b> Violão apoiado na coxa direita, com a parte de cima encostada no peito.<br><b>3.</b> Braço esquerdo solto, segurando o braço do violão sem apertar.<br><b>4.</b> Mão direita perto da boca do violão, dedos relaxados, sem apoiar a palma.'},
+  {lv:'Iniciante',t:'Nomes das cordas',img:'cordas',txt:'Com o violão no colo, a corda mais grossa (6ª, Mi grave) fica embaixo, perto do chão. A mais fina (1ª, Mi agudo) fica em cima. Ordem de cima para baixo: Mi, Si, Sol, Ré, Lá, Mi.'},
   {lv:'Iniciante',t:'Afinação padrão',txt:'Use o afinador. Cada corda solta deve soar na nota do seu nome.'},
   {lv:'Iniciante',t:'Acordes C, G e Em',txt:'Pratique trocar entre eles devagar, sem pressa. Qualidade do som vem antes de velocidade.'},
   {lv:'Intermediário',t:'Batida básica',txt:'Use o padrão para baixo, baixo, cima, cima, baixo, cima, com metrônomo em 60 BPM.'},
@@ -304,12 +306,51 @@ function renderInicio(){
   $('#resInicio').textContent=`${feitas} de ${LESSONS.length} aulas · ${Math.round(prog.minutos)} min praticados · ${prog.acordes.length} acordes aprendidos`;
 }
 
+/* ---------- ILUSTRAÇÕES DAS AULAS ---------- */
+function svgCordas(){
+  const NOTAS=['','Mi agudo','Si','Sol','Ré','Lá','Mi grave'];
+  let s='<svg viewBox="0 0 360 250" role="img" aria-label="Seis cordas do violão: 6ª embaixo, 1ª em cima">';
+  s+='<rect x="92" y="28" width="258" height="206" rx="12" style="fill:var(--line)"/>';
+  s+='<rect x="84" y="28" width="12" height="206" rx="3" style="fill:var(--muted)"/>';
+  [150,205,260].forEach(x=>s+=`<line x1="${x}" y1="28" x2="${x}" y2="234" style="stroke:var(--muted);stroke-width:1.5;opacity:.6"/>`);
+  for(let n=1;n<=6;n++){
+    const y=50+(n-1)*33, w=1+(n-1)*0.45;
+    s+=`<line x1="92" y1="${y}" x2="350" y2="${y}" style="stroke:var(--txt);stroke-width:${w};opacity:.85"/>`;
+    s+=`<text x="4" y="${y+4}" style="fill:var(--txt);font-size:11px;font-weight:700">${n}ª ${NOTAS[n]}</text>`;
+  }
+  s+='<text x="92" y="248" style="fill:var(--muted);font-size:11px">Braço do violão (visto de frente, no colo)</text>';
+  return s+'</svg>';
+}
+function svgPostura(){
+  const skin='#c9a27e', shirt='#3f6e8c', pants='#4a4036', wood='#b7622c', neck='#6b4a2b';
+  const badge=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="12" style="fill:var(--acc)"/><text x="${x}" y="${y+4}" text-anchor="middle" style="fill:#fff;font-size:13px;font-weight:700">${n}</text>`;
+  let s='<svg viewBox="0 0 360 250" role="img" aria-label="Pessoa sentada com o violão apoiado na coxa direita">';
+  s+='<rect x="70" y="176" width="170" height="10" rx="4" style="fill:var(--muted)"/>';
+  s+='<line x1="82" y1="186" x2="78" y2="246" style="stroke:var(--muted);stroke-width:4"/><line x1="228" y1="186" x2="232" y2="246" style="stroke:var(--muted);stroke-width:4"/>';
+  s+=`<rect x="134" y="88" width="62" height="92" rx="24" fill="${shirt}"/>`;
+  s+=`<circle cx="165" cy="62" r="22" fill="${skin}"/>`;
+  s+=`<rect x="128" y="160" width="104" height="24" rx="11" fill="${pants}"/>`;
+  s+=`<rect x="150" y="180" width="24" height="60" rx="9" fill="${pants}"/><rect x="200" y="180" width="24" height="60" rx="9" fill="${pants}"/>`;
+  s+=`<ellipse cx="208" cy="170" rx="42" ry="30" fill="${wood}"/>`;
+  s+='<circle cx="208" cy="170" r="9" fill="#2a2420"/>';
+  s+=`<line x1="186" y1="150" x2="56" y2="96" stroke="${neck}" stroke-width="9" stroke-linecap="round"/>`;
+  s+='<rect x="40" y="82" width="18" height="16" rx="4" fill="#2a2420" transform="rotate(-20 49 90)"/>';
+  s+=`<line x1="148" y1="102" x2="96" y2="118" stroke="${shirt}" stroke-width="12" stroke-linecap="round"/>`;
+  s+=`<circle cx="92" cy="118" r="11" fill="${skin}"/>`;
+  s+=`<line x1="186" y1="102" x2="206" y2="158" stroke="${shirt}" stroke-width="12" stroke-linecap="round"/>`;
+  s+=`<circle cx="206" cy="160" r="11" fill="${skin}"/>`;
+  s+=badge(240,80,1)+badge(300,190,2)+badge(40,150,3)+badge(255,130,4);
+  return s+'</svg>';
+}
+const FIG={postura:svgPostura,cordas:svgCordas};
+
 /* ---------- AULAS ---------- */
 function renderAulas(){
   $('#listaAulas').innerHTML=LESSONS.map((l,i)=>{
     const ok=prog.aulas.includes(i);
     return `<div class="card">
       <span class="tag">${l.lv}</span>${ok?'<span class="tag status-ok">✅ concluída</span>':''}
+      ${l.img?`<div class="fig">${FIG[l.img]()}</div>`:''}
       <h2>${l.t}</h2><p>${l.txt}</p>
       <button class="btn ${ok?'sec':''}" data-aula="${i}">${ok?'Desmarcar':'Marcar como concluída'}</button>
     </div>`;
