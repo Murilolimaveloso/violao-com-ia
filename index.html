@@ -55,6 +55,8 @@ input[type=text],input[type=search],select,.field{width:100%;min-height:48px;fon
 .status-ok{color:var(--ok);font-weight:700}
 .fig{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px;margin:8px 0}
 .fig svg{display:block;width:100%;height:auto}
+.chords{display:flex;gap:6px}
+.chords svg{flex:1;min-width:0;height:auto;display:block}
 </style>
 </head>
 <body>
@@ -137,8 +139,8 @@ input[type=text],input[type=search],select,.field{width:100%;min-height:48px;fon
   <div class="card">
     <p class="hint" id="musNome"></p>
     <div class="big" id="acorde">C</div>
-    <div class="grid" id="diag"></div>
-    <p class="hint" style="margin:0 0 10px">0 = corda solta · × = não toque · números = traste</p>
+    <div class="fig" id="diag"></div>
+    <p class="hint" style="margin:0 0 10px">Bolinhas = dedos (1 indicador, 2 médio, 3 anelar, 4 mindinho) · × = não toque · círculo vazio = corda solta</p>
     <label>Velocidade: <span id="bpmLbl">60</span> BPM</label>
     <input type="range" id="bpm" min="40" max="120" value="60" style="width:100%">
     <button class="btn" id="btnMetro">▶ Começar</button>
@@ -233,11 +235,11 @@ const NIV={'Iniciante':0,'Intermediário':1,'Avançado':2};
 const LESSONS=[
   {lv:'Iniciante',t:'Postura e como segurar o violão',img:'postura',txt:'<b>1.</b> Costas retas, pés firmes no chão.<br><b>2.</b> Violão apoiado na coxa direita, com a parte de cima encostada no peito.<br><b>3.</b> Braço esquerdo solto, segurando o braço do violão sem apertar.<br><b>4.</b> Mão direita perto da boca do violão, dedos relaxados, sem apoiar a palma.'},
   {lv:'Iniciante',t:'Nomes das cordas',img:'cordas',txt:'Com o violão no colo, a corda mais grossa (6ª, Mi grave) fica embaixo, perto do chão. A mais fina (1ª, Mi agudo) fica em cima. Ordem de cima para baixo: Mi, Si, Sol, Ré, Lá, Mi.'},
-  {lv:'Iniciante',t:'Afinação padrão',txt:'Use o afinador. Cada corda solta deve soar na nota do seu nome.'},
-  {lv:'Iniciante',t:'Acordes C, G e Em',txt:'Pratique trocar entre eles devagar, sem pressa. Qualidade do som vem antes de velocidade.'},
-  {lv:'Intermediário',t:'Batida básica',txt:'Use o padrão para baixo, baixo, cima, cima, baixo, cima, com metrônomo em 60 BPM.'},
-  {lv:'Intermediário',t:'Pestana',txt:'Pressione com o indicador por trás do traste e mantenha o punho alinhado ao braço.'},
-  {lv:'Avançado',t:'Dedilhados simples',txt:'Toque as cordas soltas em ordem, mantendo o polegar fixo na 6ª corda.'}
+  {lv:'Iniciante',t:'Afinação padrão',img:'cordas',txt:'Use o afinador. Cada corda solta deve soar na nota do seu nome, da 6ª (Mi grave) até a 1ª (Mi agudo), como no desenho.'},
+  {lv:'Iniciante',t:'Acordes C, G e Em',img:'acordes',txt:'Pratique trocar entre eles devagar, sem pressa. Como ler o desenho: a bolinha é onde pôr o dedo (1 indicador, 2 médio, 3 anelar, 4 mindinho); o × é corda que não se toca; o círculo vazio é corda solta. Qualidade do som vem antes de velocidade.'},
+  {lv:'Intermediário',t:'Batida básica',img:'batida',txt:'Use o padrão de baixo, baixo, cima, cima, baixo, cima, com metrônomo em 60 BPM. Laranja = batida para baixo; cinza = para cima.'},
+  {lv:'Intermediário',t:'Pestana',img:'pestana',txt:'Deite o indicador sobre todas as cordas, logo atrás do traste (a barra laranja no desenho). Mantenha o punho alinhado ao braço.'},
+  {lv:'Avançado',t:'Dedilhados simples',img:'dedilhado',txt:'Toque as cordas soltas nesta ordem: 6ª, 5ª, 4ª, 3ª, 2ª, 1ª (os números no desenho). Mantenha o polegar fixo na 6ª corda.'}
 ];
 const CHORDS={C:'x32010',G:'320003',D:'xx0232',Em:'022000',Am:'x02210',F:'133211'};
 const CORDAS=[
@@ -342,7 +344,54 @@ function svgPostura(){
   s+=badge(240,80,1)+badge(300,190,2)+badge(40,150,3)+badge(255,130,4);
   return s+'</svg>';
 }
-const FIG={postura:svgPostura,cordas:svgCordas};
+const FINGERS={
+  C:{d:[[1,3,3],[2,2,2],[4,1,1]]},
+  G:{d:[[0,3,2],[1,2,1],[5,3,3]]},
+  D:{d:[[3,2,1],[4,3,3],[5,2,2]]},
+  Em:{d:[[1,2,2],[2,2,3]]},
+  Am:{d:[[2,2,2],[3,2,3],[4,1,1]]},
+  F:{barre:1,d:[[1,3,3],[2,3,4],[3,2,2]]}
+};
+function drawFret(title,frets,FG){
+  const X=i=>40+i*24, TOP=58, STEP=30;
+  const pressed=frets.filter(f=>f>0);
+  const base=pressed.length&&Math.max(...pressed)>4?Math.min(...pressed):1;
+  let s=`<svg viewBox="0 0 200 210" role="img" aria-label="Diagrama: ${title}">`;
+  s+=`<text x="100" y="20" text-anchor="middle" style="fill:var(--txt);font-size:18px;font-weight:800">${title}</text>`;
+  frets.forEach((f,i)=>{
+    if(f===null) s+=`<text x="${X(i)}" y="50" text-anchor="middle" style="fill:var(--muted);font-size:14px">×</text>`;
+    else if(f===0) s+=`<circle cx="${X(i)}" cy="42" r="5" style="fill:none;stroke:var(--txt);stroke-width:1.5"/>`;
+  });
+  if(base===1) s+=`<rect x="${X(0)-2}" y="${TOP-4}" width="${X(5)-X(0)+4}" height="5" rx="2" style="fill:var(--txt)"/>`;
+  for(let r=(base>1?0:1);r<=4;r++){ const y=TOP+r*STEP; s+=`<line x1="${X(0)}" y1="${y}" x2="${X(5)}" y2="${y}" style="stroke:var(--muted);stroke-width:1.2"/>`; }
+  if(base>1) s+=`<text x="${X(0)-8}" y="${TOP+STEP/2+4}" text-anchor="end" style="fill:var(--muted);font-size:12px">${base}°</text>`;
+  for(let i=0;i<6;i++) s+=`<line x1="${X(i)}" y1="${TOP}" x2="${X(i)}" y2="${TOP+4*STEP}" style="stroke:var(--txt);stroke-width:${1+i*0.15}"/>`;
+  if(FG.barre){ const y=TOP+(FG.barre-base+0.5)*STEP; s+=`<rect x="${X(0)-6}" y="${y-8}" width="${X(5)-X(0)+12}" height="16" rx="8" style="fill:var(--acc);opacity:.9"/><text x="100" y="${y+4}" text-anchor="middle" style="fill:#fff;font-size:11px;font-weight:700">1</text>`; }
+  FG.d.forEach(([i,f,n])=>{ const y=TOP+(f-base+0.5)*STEP; s+=`<circle cx="${X(i)}" cy="${y}" r="10" style="fill:var(--acc)"/><text x="${X(i)}" y="${y+4}" text-anchor="middle" style="fill:#fff;font-size:11px;font-weight:700">${n}</text>`; });
+  s+=`<text x="100" y="202" text-anchor="middle" style="fill:var(--muted);font-size:10px">6ª corda à esquerda · 1ª à direita</text>`;
+  return s+'</svg>';
+}
+function svgAcorde(k){ return drawFret(k,[...CHORDS[k]].map(c=>c==='x'?null:+c),FINGERS[k]||{d:[]}); }
+function svgPestana(){ return drawFret('Pestana',[2,2,2,2,2,2],{barre:2,d:[]}); }
+function svgBatida(){
+  const setas=['↓','↓','↑','↑','↓','↑'];
+  let s='<svg viewBox="0 0 360 120" role="img" aria-label="Padrão de batida: baixo, baixo, cima, cima, baixo, cima">';
+  setas.forEach((a,i)=>{ const x=6+i*60, baixo=a==='↓';
+    s+=`<rect x="${x}" y="14" width="54" height="76" rx="12" style="fill:${baixo?'var(--acc)':'var(--line)'}"/>`;
+    s+=`<text x="${x+27}" y="66" text-anchor="middle" style="fill:${baixo?'#fff':'var(--txt)'};font-size:30px;font-weight:800">${a}</text>`;
+    s+=`<text x="${x+27}" y="110" text-anchor="middle" style="fill:var(--muted);font-size:12px">${i+1}</text>`; });
+  return s+'</svg>';
+}
+function svgOrdem(){
+  const N=['6ª','5ª','4ª','3ª','2ª','1ª'];
+  let s='<svg viewBox="0 0 240 190" role="img" aria-label="Ordem de dedilhado: 6ª, 5ª, 4ª, 3ª, 2ª, 1ª">';
+  N.forEach((n,i)=>{ const x=30+i*38;
+    s+=`<line x1="${x}" y1="40" x2="${x}" y2="150" style="stroke:var(--txt);stroke-width:${1+i*0.3}"/>`;
+    s+=`<circle cx="${x}" cy="20" r="12" style="fill:var(--acc)"/><text x="${x}" y="25" text-anchor="middle" style="fill:#fff;font-size:13px;font-weight:700">${i+1}</text>`;
+    s+=`<text x="${x}" y="172" text-anchor="middle" style="fill:var(--muted);font-size:12px">${n}</text>`; });
+  return s+'</svg>';
+}
+const FIG={postura:svgPostura,cordas:svgCordas,acordes:()=>`<div class="chords">${['C','G','Em'].map(svgAcorde).join('')}</div>`,batida:svgBatida,pestana:svgPestana,dedilhado:svgOrdem};
 
 /* ---------- AULAS ---------- */
 function renderAulas(){
@@ -539,9 +588,7 @@ function clique(forte){
 }
 function mostrarAcorde(k){
   curK=k; $('#acorde').textContent=k;
-  const f=CHORDS[k]||'';
-  $('#diag').innerHTML=['6ª','5ª','4ª','3ª','2ª','1ª'].map(s=>`<span class="x">${s}</span>`).join('')
-    +[...f].map(ch=>`<span class="${ch==='x'?'x':''}">${ch==='x'?'×':ch}</span>`).join('');
+  $('#diag').innerHTML=svgAcorde(k);
 }
 function tick(){
   const m=musAtual||MUSICAS[0];
