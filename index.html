@@ -617,9 +617,11 @@ function parar(){
   $('#btnMetro').textContent='▶ Começar';
 }
 function praticar(m){
-  parar(); musAtual=m;
+  parar(); musAtual=m; bt=0;
   $('#bpm').value=m.bpm; mudarBpm();
+  mostrarAcorde(m.prog[0]);
   show('pratica');
+  $('#retorno').textContent=`Música: ${m.t}. Comece pelo acorde ${m.prog[0]} e toque "Começar" para ouvir o ritmo.`;
 }
 function renderPratica(){
   const m=musAtual||MUSICAS[0];
